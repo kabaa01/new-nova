@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Order fresh dairy &amp; toilet paper · Ruaka</title>
+<style>
+:root{--bg:#FBF7EF;--fg:#1E2A24;--card:#fff;--br:#D9CDB4;--pri:#1F4D3A;--on:#fff;--acc:#E07B2E;--mut:#5A6159;--bad:#B3261E;--ok:#1B6B3A;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141A17;--fg:#EEF1EC;--card:#1E2622;--br:#3A463F;--pri:#6FCF97;--on:#0E1A13;--acc:#F2A267;--mut:#A9B3AB;--bad:#FF8A80;--ok:#7BE0A3}}
+:root[data-theme="dark"]{--bg:#141A17;--fg:#EEF1EC;--card:#1E2622;--br:#3A463F;--pri:#6FCF97;--on:#0E1A13;--acc:#F2A267;--mut:#A9B3AB;--bad:#FF8A80;--ok:#7BE0A3}
+html,body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:16px;line-height:1.45}
+main{max-width:640px;margin:0 auto;padding:16px 16px 96px}h1{font-size:24px;line-height:1.2;margin:8px 0}h2{font-size:19px;margin:28px 0 8px;color:var(--pri)}h3{font-size:15px;margin:16px 0 6px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}.sub{color:var(--mut);margin:0 0 8px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--card);border:1px solid var(--br);border-radius:12px;padding:10px 12px;margin:8px 0}.nm{display:flex;flex-direction:column;gap:2px}.nm b{color:var(--pri)}
+.qty{display:flex;align-items:center;gap:6px}.qty button{width:44px;height:44px;border-radius:50%;border:1px solid var(--pri);background:var(--card);color:var(--pri);font-size:24px;cursor:pointer}.qty output{min-width:28px;text-align:center;font-weight:700;font-size:18px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chip{position:relative}.chip input{position:absolute;opacity:0}.chip span{display:block;min-height:44px;line-height:44px;padding:0 16px;border:1px solid var(--pri);border-radius:22px;background:var(--card);cursor:pointer}.chip input:checked+span{background:var(--pri);color:var(--on)}.chip input:focus-visible+span{outline:3px solid var(--acc)}.chip.off span{opacity:.5;border-style:dashed;cursor:not-allowed}
+input[type=text],input[type=tel],input[type=number]{width:100%;box-sizing:border-box;min-height:48px;padding:0 12px;font-size:16px;border:1px solid var(--br);border-radius:10px;background:var(--card);color:var(--fg);margin:6px 0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}label.small{font-size:14px;color:var(--mut)}
+.box{background:var(--card);border:1px solid var(--br);border-radius:12px;padding:12px 14px}.ln{display:flex;justify-content:space-between;padding:4px 0}.tot{border-top:2px solid var(--pri);margin-top:6px;padding-top:8px;font-size:19px}
+.btn{display:flex;align-items:center;justify-content:center;min-height:52px;padding:0 18px;border-radius:12px;border:0;background:var(--pri);color:var(--on);font-weight:700;font-size:17px;text-decoration:none;cursor:pointer;margin:10px 0}.btn[aria-disabled=true]{opacity:.45;cursor:not-allowed}.btn.sec{background:transparent;color:var(--pri);border:2px solid var(--pri)}
+.paynum{font-size:26px;font-weight:800;letter-spacing:.02em;margin:4px 0}ul#errs{list-style:none;padding:0;margin:8px 0;color:var(--bad);font-size:14px}ul#errs .ok{color:var(--ok);font-weight:700}
+.note{font-size:13px;color:var(--mut)}#bar{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));background:var(--pri);color:var(--on);font-weight:800;text-align:center;font-size:18px}
+#langbtn{min-height:44px;padding:0 14px;border:1px solid var(--pri);background:transparent;color:var(--pri);border-radius:22px;font-weight:700;cursor:pointer}
+.addrow{display:flex;gap:8px;align-items:center}.addrow select{flex:1;min-width:0;min-height:48px;font-size:16px;border:1px solid var(--br);border-radius:10px;background:var(--card);color:var(--fg);padding:0 8px}.addrow .btn{min-width:90px;margin:0}small{font-weight:400;color:var(--mut)}
+</style></head><body><main>
+<div class="top"><span class="note">New Nova Sourcing</span><button id="langbtn" type="button"><span id="t_lang">Kiswahili</span></button></div>
+<h1 id="t_title"></h1><p class="sub" id="t_sub"></p>
+<h2 id="t_s1"></h2><div id="items"></div>
+<h2 id="t_s2"></h2><div class="chips" id="dates" role="radiogroup"></div><p class="note" id="nodate"></p>
+<h2 id="t_s3"></h2>
+<input id="name" type="text" autocomplete="name" aria-label="name"><input id="phone" type="tel" inputmode="tel" autocomplete="tel" aria-label="phone"><input id="place" type="text" aria-label="place"><input id="agent" type="text" autocapitalize="characters" aria-label="agent">
+
+<div class="box" id="sum" aria-live="polite"></div>
+<h2 id="t_s4"></h2><div class="box"><span id="t_payTo"></span><div class="paynum" id="pay"></div><button class="btn sec" id="copy" type="button"><span id="t_copy"></span></button></div>
+<h2 id="t_s5"></h2><input id="code" type="text" autocapitalize="characters" autocomplete="off" maxlength="14" aria-label="M-Pesa code">
+<ul id="errs" tabindex="-1" aria-live="polite"></ul>
+<a id="wa" class="btn" role="button" target="_blank" rel="noopener" aria-disabled="true"><span id="t_send"></span></a>
+<a id="su" class="btn sec" target="_blank" rel="noopener" href="#"><span id="t_signup"></span></a>
+<a id="sg" class="btn sec" target="_blank" rel="noopener" href="#"><span id="t_sg"></span></a>
+<p class="note" id="t_note"></p></main><div id="bar" aria-hidden="true"></div>
+<script>
+// ===== CONFIG: edit prices/policy here (KES). Keep in sync with the Inputs sheet. =====
+var CFG={
+ pay:"+254 706 176370", wa:"254729446242", signup:"https://kabaa01.github.io/new-nova/#home",
+ days:[2,5], milkMin:50, cutoffHour:18, feeBelow:1500, fee:0, minOrder:600, bizMin:10000, horizon:21,
+ dep:{"5":0,"1":0},
+ items:[
+  {id:"milk50",grp:"dairy",en:"Fresh milk 50 L container (pasteurized), delivered by supplier",sw:"Maziwa safi ya pasteurized, chombo cha lita 50, linaletwa na muuzaji",price:4400,milkL:50},
+  {id:"mala5",grp:"dairy",en:"Mala 5 L (with a 50 L milk or 5 L yoghurt order)",sw:"Mala lita 5 (na oda ya maziwa lita 50 au mtindi lita 5)",price:680,needs:["milk50","yog5"]},
+  {id:"yog5",grp:"dairy",en:"Yoghurt 5 L",sw:"Mtindi lita 5",price:950},
+  {id:"yog1",grp:"dairy",en:"Yoghurt 1 L",sw:"Mtindi lita 1",price:190},
+  {id:"y100",grp:"dairy",en:"Yoghurt 100 ml, tray of 12",sw:"Mtindi 100 ml, trei ya 12",price:340},
+  {id:"y150",grp:"dairy",en:"Yoghurt 150 ml, tray of 12",sw:"Mtindi 150 ml, trei ya 12",price:500},
+  {id:"y250c",grp:"dairy",en:"Yoghurt 250 ml cup, tray of 12",sw:"Mtindi 250 ml kikombe, trei ya 12",price:720},
+    {id:"y500",grp:"dairy",en:"Yoghurt 500 ml cup",sw:"Mtindi kikombe 500 ml",price:95},
+  {id:"cosy40",grp:"tp",en:"Cosy White, 40-roll bale",sw:"Cosy White, bale ya rolls 40",price:1500},
+  {id:"cosy8",grp:"tp",en:"Cosy White, 8-pack",sw:"Cosy White, pakiti ya 8",price:300},
+  {id:"jumbo12",grp:"tp",en:"Bella Jumbo, 12-roll bale (offices)",sw:"Bella Jumbo, bale ya rolls 12 (ofisi)",price:1560},
+  {id:"b01",grp:"biz",sub:"Sanitizer",en:"BTL105 Cleanhut Detergents Gel, Liquid, 20 L",sw:"BTL105 Cleanhut Detergents Gel, Liquid, 20 L",price:17343,vat:0.16},
+  {id:"b02",grp:"biz",sub:"Cleaning Products",en:"BTL51 Zelia Surface Cleaner, 20 L",sw:"BTL51 Zelia Surface Cleaner, 20 L",price:12480,vat:0.16},
+  {id:"b03",grp:"biz",sub:"Sanitizers",en:"BTL103 Unbranded Sanitizers, 20 L",sw:"BTL103 Unbranded Sanitizers, 20 L",price:11008,vat:0.16},
+  {id:"b04",grp:"biz",sub:"Laundry Detergents",en:"BTL16 Rinz Products Ltd Softouch, 20 L",sw:"BTL16 Rinz Products Ltd Softouch, 20 L",price:9992,vat:0.16},
+  {id:"b05",grp:"biz",sub:"Lubricant",en:"BTL71 Unbranded Conveyor BSM COX, 20 L",sw:"BTL71 Unbranded Conveyor BSM COX, 20 L",price:9818,vat:0.16},
+  {id:"b06",grp:"biz",sub:"Serviettes",en:"BTL107 Velvex Serviettes, 1 carton of 60pkts",sw:"BTL107 Velvex Serviettes, 1 carton of 60pkts",price:9366,vat:0.16},
+  {id:"b07",grp:"biz",sub:"Serviettes",en:"BTL106 Nice Serviettes, 1 carton of 60pkts",sw:"BTL106 Nice Serviettes, 1 carton of 60pkts",price:8647,vat:0.16},
+  {id:"b08",grp:"biz",sub:"Bathroom Products",en:"BTL34 Hanan Urinal Mats Big - Cherry/Tropical/Lemon, 12 Mats 1 Box",sw:"BTL34 Hanan Urinal Mats Big - Cherry/Tropical/Lemon, 12 Mats 1 Box",price:8536,vat:0.16},
+  {id:"b09",grp:"biz",sub:"Paper Products",en:"BTL93 Hanan Centerpull Maxi, 1 X 6 Pcs 1 Bale",sw:"BTL93 Hanan Centerpull Maxi, 1 X 6 Pcs 1 Bale",price:8489,vat:0.16},
+  {id:"b10",grp:"biz",sub:"Paper Products",en:"BTL92 Hanan Single Sachet Wipe, 1 X 1000's 1 Box",sw:"BTL92 Hanan Single Sachet Wipe, 1 X 1000's 1 Box",price:8129,vat:0.16},
+  {id:"b11",grp:"biz",sub:"Stain Remover",en:"BTL26 Cleanhut Detergents Stain Remover, 20 L",sw:"BTL26 Cleanhut Detergents Stain Remover, 20 L",price:7885,vat:0.16},
+  {id:"b12",grp:"biz",sub:"Sanitizer",en:"BTL102 UoN Sanitizer, 5 L",sw:"BTL102 UoN Sanitizer, 5 L",price:7621,vat:0.16},
+  {id:"b13",grp:"biz",sub:"Paper Products",en:"BTL91 Hanan Serviettes, 48 X 100 Sheets 1 Box",sw:"BTL91 Hanan Serviettes, 48 X 100 Sheets 1 Box",price:7498,vat:0.16},
+  {id:"b14",grp:"biz",sub:"Paper Products",en:"BTL90 Bella Paper Deluxe Serviettes, 48 X 100 Rolls 1 Box",sw:"BTL90 Bella Paper Deluxe Serviettes, 48 X 100 Rolls 1 Box",price:7303,vat:0.16},
+  {id:"b15",grp:"biz",sub:"Paper Products",en:"BTL89 Tiara Serviettes, 48 X 100 Sheets 1 Box",sw:"BTL89 Tiara Serviettes, 48 X 100 Sheets 1 Box",price:7282,vat:0.16},
+  {id:"b16",grp:"biz",sub:"Degreaser",en:"BTL53 Zelia Multipurpose Liquid Degreaser, 20 L",sw:"BTL53 Zelia Multipurpose Liquid Degreaser, 20 L",price:7057,vat:0.16},
+  {id:"b17",grp:"biz",sub:"Tiles Cleaner",en:"BTL27 Cleanhut Detergents HCL, 20 L",sw:"BTL27 Cleanhut Detergents HCL, 20 L",price:6809,vat:0.16},
+  {id:"b18",grp:"biz",sub:"Liquid Detergents",en:"BTL22 Rinz Products Ltd Carpet Cleaning, 20 L",sw:"BTL22 Rinz Products Ltd Carpet Cleaning, 20 L",price:6773,vat:0.16},
+  {id:"b19",grp:"biz",sub:"Cleaning Products",en:"BTL46 Flem Fuel Gel, 20 L",sw:"BTL46 Flem Fuel Gel, 20 L",price:6740,vat:0.16},
+  {id:"b20",grp:"biz",sub:"Paper Products",en:"BTL88 Hanan Centerpull Midi, 1 X 6 Pcs 1 Bale",sw:"BTL88 Hanan Centerpull Midi, 1 X 6 Pcs 1 Bale",price:6508,vat:0.16},
+  {id:"b21",grp:"biz",sub:"Bleach",en:"BTL2 Rinz Products Ltd Detergent Colours, 20 L",sw:"BTL2 Rinz Products Ltd Detergent Colours, 20 L",price:6470,vat:0.16},
+  {id:"b22",grp:"biz",sub:"Heavy Duty Detergents",en:"BTL15 Rinz Products Ltd Degreaser, 20 L",sw:"BTL15 Rinz Products Ltd Degreaser, 20 L",price:6436,vat:0.16},
+  {id:"b23",grp:"biz",sub:"Cleaning Products",en:"BTL48 Zelia Toilet Cleaner Liquid, 20 L",sw:"BTL48 Zelia Toilet Cleaner Liquid, 20 L",price:6360,vat:0.16},
+  {id:"b24",grp:"biz",sub:"Bathroom Products",en:"BTL33 Hanan Urinal Mats Mini - Cherry/Tropical/Lemon, 12 Mats (1 Box)",sw:"BTL33 Hanan Urinal Mats Mini - Cherry/Tropical/Lemon, 12 Mats (1 Box)",price:6097,vat:0.16},
+  {id:"b25",grp:"biz",sub:"Heavy Duty Detergents",en:"BTL14 Rinz Products Ltd Floor Stripper, 20 L",sw:"BTL14 Rinz Products Ltd Floor Stripper, 20 L",price:6096,vat:0.16},
+  {id:"b26",grp:"biz",sub:"Glass/Window Cleaner",en:"BTL7 Cleanhut Detergents Glass/Window Cleaner, 20 L",sw:"BTL7 Cleanhut Detergents Glass/Window Cleaner, 20 L",price:5683,vat:0.16},
+  {id:"b27",grp:"biz",sub:"Dish Washing Liquid",en:"BTL63 Rinz Products Ltd Lemon, 20 L",sw:"BTL63 Rinz Products Ltd Lemon, 20 L",price:5674,vat:0.16},
+  {id:"b28",grp:"biz",sub:"Paper Products",en:"BTL87 Hanan Multifold Hand Towel, 1ply 12 X 240 Sheets 1 Bale",sw:"BTL87 Hanan Multifold Hand Towel, 1ply 12 X 240 Sheets 1 Bale",price:4911,vat:0.16},
+  {id:"b29",grp:"biz",sub:"Paper Products",en:"BTL86 Hanan Jumbo Big Core, 1000shts 125 M X 12 Pcs 1 Bale",sw:"BTL86 Hanan Jumbo Big Core, 1000shts 125 M X 12 Pcs 1 Bale",price:4892,vat:0.16},
+  {id:"b30",grp:"biz",sub:"Cleaning Products",en:"BTL50 Zelia Machine Wash, 20 L",sw:"BTL50 Zelia Machine Wash, 20 L",price:4849,vat:0.16},
+  {id:"b31",grp:"biz",sub:"Disinfectant Liquid Lavendar",en:"BTL4 Cleanhut Detergents Disinfectant Liquid, 20 L",sw:"BTL4 Cleanhut Detergents Disinfectant Liquid, 20 L",price:4829,vat:0.16},
+  {id:"b32",grp:"biz",sub:"Paper Products",en:"BTL85 Hanan Kitchen Towel, Twin Pack 1 X 10 Pcs 1 Bale",sw:"BTL85 Hanan Kitchen Towel, Twin Pack 1 X 10 Pcs 1 Bale",price:4742,vat:0.16},
+  {id:"b33",grp:"biz",sub:"Disinfectant Cleaners",en:"BTL6 Rinz Products Ltd Lavender, Pine, Eucalyptus, 20 L",sw:"BTL6 Rinz Products Ltd Lavender, Pine, Eucalyptus, 20 L",price:4657,vat:0.16},
+  {id:"b34",grp:"biz",sub:"Bleach",en:"BTL1 Rinz Products Ltd Detergent Regular, 20 L",sw:"BTL1 Rinz Products Ltd Detergent Regular, 20 L",price:4573,vat:0.16},
+  {id:"b35",grp:"biz",sub:"Handwash",en:"BTL10 Unbranded Handwash, 20 L",sw:"BTL10 Unbranded Handwash, 20 L",price:4488,vat:0.16},
+  {id:"b36",grp:"biz",sub:"Dish Washing Liquid Premium",en:"BTL64 Cleanhut Detergents Dish Washing Liquid, 20 L",sw:"BTL64 Cleanhut Detergents Dish Washing Liquid, 20 L",price:4486,vat:0.16},
+  {id:"b37",grp:"biz",sub:"Liquid Detergents",en:"BTL19 Rinz Products Ltd Multipurpose, Super, 20 L",sw:"BTL19 Rinz Products Ltd Multipurpose, Super, 20 L",price:4454,vat:0.16},
+  {id:"b38",grp:"biz",sub:"Sanitizer",en:"BTL105 Cleanhut Detergents Gel, Liquid, 5 L",sw:"BTL105 Cleanhut Detergents Gel, Liquid, 5 L",price:4366,vat:0.16},
+  {id:"b39",grp:"biz",sub:"Liquid Detergents",en:"BTL21 Rinz Products Ltd Lemon, 20 L",sw:"BTL21 Rinz Products Ltd Lemon, 20 L",price:4322,vat:0.16},
+  {id:"b40",grp:"biz",sub:"Cleaning Products",en:"BTL49 Zelia Carpet Cleaner, 20 L",sw:"BTL49 Zelia Carpet Cleaner, 20 L",price:4147,vat:0.16},
+  {id:"b41",grp:"biz",sub:"Cleaning Products",en:"BTL44 Hanan Disinfectant, 20 L 1 Jerrycan",sw:"BTL44 Hanan Disinfectant, 20 L 1 Jerrycan",price:4137,vat:0.16},
+  {id:"b42",grp:"biz",sub:"Cleaning Products",en:"BTL45 Hanan Hand Wash Lemon And Strawberry, 20 L 1 Jerrycan",sw:"BTL45 Hanan Hand Wash Lemon And Strawberry, 20 L 1 Jerrycan",price:4137,vat:0.16},
+  {id:"b43",grp:"biz",sub:"Disinfectant Liquid Pine Oil",en:"BTL5 Cleanhut Detergents Disinfectant Liquid, 20 L",sw:"BTL5 Cleanhut Detergents Disinfectant Liquid, 20 L",price:4055,vat:0.16},
+  {id:"b44",grp:"biz",sub:"Multipurpose Liquid Detergent",en:"BTL18 Cleanhut Detergents Multipurpose Liquid Detergent, 20 L",sw:"BTL18 Cleanhut Detergents Multipurpose Liquid Detergent, 20 L",price:3946,vat:0.16},
+  {id:"b45",grp:"biz",sub:"Liquid Detergents",en:"BTL20 Rinz Products Ltd Carwash, 20 L",sw:"BTL20 Rinz Products Ltd Carwash, 20 L",price:3930,vat:0.16},
+  {id:"b46",grp:"biz",sub:"Paper Products",en:"BTL84 Hanan Jumbo Big Core, 800shts 100 M X 12 Pcs 1 Bale",sw:"BTL84 Hanan Jumbo Big Core, 800shts 100 M X 12 Pcs 1 Bale",price:3913,vat:0.16},
+  {id:"b47",grp:"biz",sub:"Paper Products",en:"BTL83 Hanan Facial Tissue, 24 X 80 Sheets 1 Box",sw:"BTL83 Hanan Facial Tissue, 24 X 80 Sheets 1 Box",price:3895,vat:0.16},
+  {id:"b48",grp:"biz",sub:"Cleaning Products",en:"BTL47 Zelia Bleach, 20 L",sw:"BTL47 Zelia Bleach, 20 L",price:3849,vat:0.16},
+  {id:"b49",grp:"biz",sub:"Handwash",en:"BTL13 Zelia Strawberry/Apple Liquid, 20 L",sw:"BTL13 Zelia Strawberry/Apple Liquid, 20 L",price:3811,vat:0.16},
+  {id:"b50",grp:"biz",sub:"Hand Wash",en:"BTL11 Cleanhut Detergents Hand Wash, 20 L",sw:"BTL11 Cleanhut Detergents Hand Wash, 20 L",price:3757,vat:0.16},
+  {id:"b51",grp:"biz",sub:"Detergent",en:"BTL61 Zelia Green Multipurpose Liquid, 20 L",sw:"BTL61 Zelia Green Multipurpose Liquid, 20 L",price:3685,vat:0.16},
+  {id:"b52",grp:"biz",sub:"Scouring Powder",en:"BTL23 Cleanhut Detergents Scouring Powder, 20kg",sw:"BTL23 Cleanhut Detergents Scouring Powder, 20kg",price:3659,vat:0.16}
+ ]};
+function pad(n){return (n<10?"0":"")+n;}
+// "now" is passed in as Nairobi wall-clock parts {y,m,d,h} so tests are deterministic.
+function eatNow(date){var f=new Intl.DateTimeFormat("en-GB",{timeZone:"Africa/Nairobi",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",hour12:false});
+ var p={};f.formatToParts(date).forEach(function(x){p[x.type]=x.value;});return {y:+p.year,m:+p.month,d:+p.day,h:(+p.hour)%24};}
+function dayOfWeek(y,m,d){return new Date(Date.UTC(y,m-1,d)).getUTCDay();}
+function addDays(y,m,d,n){var t=new Date(Date.UTC(y,m-1,d+n));return {y:t.getUTCFullYear(),m:t.getUTCMonth()+1,d:t.getUTCDate()};}
+function isoDate(o){return o.y+"-"+pad(o.m)+"-"+pad(o.d);}
+// A delivery day is open if now is before cutoff hour on the previous day.
+function deliveryDates(now,cfg){cfg=cfg||CFG;var out=[];
+ for(var i=0;i<=cfg.horizon;i++){var dd=addDays(now.y,now.m,now.d,i);var dow=dayOfWeek(dd.y,dd.m,dd.d);
+  if(cfg.days.indexOf(dow)<0)continue;
+  var prev=addDays(dd.y,dd.m,dd.d,-1);
+  var open=(prev.y*1e6+prev.m*1e4+prev.d*100+cfg.cutoffHour)>(now.y*1e6+now.m*1e4+now.d*100+now.h);
+  out.push({iso:isoDate(dd),dow:dow,open:open});}
+ return out;}
+function exOf(it){return it.vat?it.price/(1+it.vat):it.price;}
+function totals(cart,handover,cfg){cfg=cfg||CFG;var milkL=0,sub=0,exSub=0,bizN=0,need={"5":0,"1":0},lines=[],map={};
+ cfg.items.forEach(function(it){map[it.id]=it;});
+ Object.keys(cart).forEach(function(id){var q=Math.floor(Number(cart[id])||0);if(q<=0||!map[id])return;
+  var it=map[id];sub+=q*it.price;exSub+=q*exOf(it);if(it.grp==="biz")bizN++;lines.push({id:id,qty:q,price:it.price,amt:q*it.price});if(it.cont)need[it.cont]+=q;if(it.milkL)milkL+=q*it.milkL;});
+ var h=handover||{};var depTotal=0,depLines=[];
+ ["5","1"].forEach(function(k){var n=Math.max(0,need[k]-Math.max(0,Math.floor(Number(h[k])||0)));if(n>0){depTotal+=n*cfg.dep[k];depLines.push({k:k,n:n,amt:n*cfg.dep[k]});}});
+ var errors=[];
+ if(lines.length===0)errors.push("empty");
+ else{ if(bizN>0){if(exSub<cfg.bizMin-0.005)errors.push("bmin");}else if(exSub<cfg.minOrder&&milkL<cfg.milkMin)errors.push("min");
+  if(milkL>0&&milkL<cfg.milkMin)errors.push("milk");
+  lines.forEach(function(l){var it=map[l.id];if(it.needs){var ok=it.needs.some(function(n){return lines.some(function(x){return x.id===n;});});if(!ok)errors.push("addon");}});}
+ var fee=(lines.length>0&&exSub<cfg.feeBelow)?cfg.fee:0;
+ return {milkL:milkL,sub:sub,exSub:exSub,vat:sub-exSub,bizN:bizN,fee:fee,dep:depTotal,depLines:depLines,total:sub+fee+depTotal,lines:lines,errors:errors};}
+function validMpesa(c){return /^[A-Z0-9]{10}$/.test(String(c||"").trim().toUpperCase());}
+function normPhone(p){var s=String(p||"").replace(/[\s\-()]/g,"");if(/^\+254[17]\d{8}$/.test(s))return s;if(/^254[17]\d{8}$/.test(s))return "+"+s;if(/^0[17]\d{8}$/.test(s))return "+254"+s.slice(1);return null;}
+function buildMessage(o,cfg){cfg=cfg||CFG;var t=o.totals,L=[];var map={};cfg.items.forEach(function(it){map[it.id]=it;});
+ L.push("NEW ORDER (paid)");L.push("Name: "+o.name);L.push("Phone: "+o.phone);L.push("Apartment/House: "+o.place);
+ if(o.agent)L.push("Agent code: "+o.agent);L.push("Delivery date: "+o.date);L.push("Items:");
+ t.lines.forEach(function(l){L.push("- "+l.qty+" x "+map[l.id].en+" = KES "+l.amt);});
+ if(t.fee)L.push("Delivery fee: KES "+t.fee);
+ t.depLines.forEach(function(d){L.push("Container deposit "+d.n+" x "+d.k+" L = KES "+d.amt);});
+ if(t.vat>0.5)L.push("VAT included: KES "+Math.round(t.vat));L.push("TOTAL PAID: KES "+t.total);L.push("M-Pesa code: "+String(o.code).trim().toUpperCase());return L.join("\n");}
+function waLink(msg,cfg){cfg=cfg||CFG;return "https://wa.me/"+cfg.wa+"?text="+encodeURIComponent(msg);}
+
+var I18N={en:{title:"Fresh dairy & toilet paper, delivered to your gate in Ruaka",sub:"Delivery every Tuesday & Friday. Order by 6 pm the day before. Pay first, then we deliver. Our milk is pasteurized: ready to drink without boiling.",s1:"1. Choose your items",g_dairy:"Direct from the Limuru Highlands",g_tp:"Toilet paper",s2:"2. Delivery day",closed:"closed (cut-off passed)",s3:"3. Your details",name:"Your name",phone:"Phone (e.g. 0712 345 678)",place:"Apartment / block / house no.",agent:"Agent code (optional)",handover:"Clean empty containers I will hand over: 5 L / 1 L",s4:"4. Pay first with M-Pesa",payTo:"Send exactly the total to",copy:"Copy number",copied:"Copied",s5:"5. Paste your M-Pesa code",code:"M-Pesa code (10 characters, e.g. SK12AB34CD)",send:"Send my order on WhatsApp",signup:"Then register on our sign-up page",sg:"Suggest a product",sub_:"Items",fee:"Delivery fee",dep:"Container deposit (refundable)",total:"TOTAL TO PAY",note:"We accept orders and deliver only after payment is confirmed.",
+e_empty:"Choose at least one item.",e_bmin:"Business orders: minimum KES 10,000 excluding VAT.",g_biz:"Business supplies (cleaning & institutional paper)",bizhint:"Prices include 16% VAT. Business orders: minimum KES 10,000 excluding VAT. Pick a product, press Add, then set the quantity.",add:"Add",vatl:"of which VAT",e_min:"Minimum order is KES 600 (or one 50 L milk container).",e_milk:"Milk is sold in 50 L containers: minimum order 50 L.",milkhint:"Milk is sold in 50 L containers, delivered and offloaded on site by our supplier. Minimum 50 L.",milknow:"Milk in your order",e_addon:"Mala is sold with a 5 L milk or yoghurt order.",e_name:"Enter your name.",e_phone:"Enter a valid phone number.",e_place:"Enter your apartment or house.",e_date:"Choose a delivery day.",e_code:"Enter the 10-character M-Pesa code.",ready:"Ready to send",none:"No delivery days open: try again after midnight.",lang:"Kiswahili"},
+sw:{title:"Maziwa na karatasi za chooni hadi mlangoni Ruaka",sub:"Tunaleta kila Jumanne na Ijumaa. Agiza kabla ya saa 12 jioni siku moja kabla. Lipa kwanza, kisha tunaleta. Maziwa yetu ni pasteurized: tayari kunywa bila kuchemsha.",s1:"1. Chagua bidhaa",g_dairy:"Moja kwa moja kutoka Nyanda za Juu za Limuru",g_tp:"Karatasi za chooni",s2:"2. Siku ya kuletewa",closed:"imefungwa (muda umepita)",s3:"3. Maelezo yako",name:"Jina lako",phone:"Simu (mfano 0712 345 678)",place:"Jengo / block / nyumba namba",agent:"Msimbo wa wakala (si lazima)",handover:"Vyombo safi nitakavyokabidhi: lita 5 / lita 1",s4:"4. Lipa kwanza kwa M-Pesa",payTo:"Tuma jumla kamili kwa",copy:"Nakili nambari",copied:"Imenakiliwa",s5:"5. Weka nambari ya muamala wa M-Pesa",code:"Nambari ya M-Pesa (herufi 10, mfano SK12AB34CD)",send:"Tuma oda yangu kwa WhatsApp",signup:"Kisha jisajili kwenye ukurasa wetu",sg:"Pendekeza bidhaa",sub_:"Bidhaa",fee:"Ada ya kuleta",dep:"Amana ya vyombo (inarudishwa)",total:"JUMLA YA KULIPA",note:"Tunapokea oda na kuleta baada ya malipo kuthibitishwa tu.",
+e_empty:"Chagua angalau bidhaa moja.",e_bmin:"Oda ya biashara: kiwango cha chini KES 10,000 bila VAT.",g_biz:"Bidhaa za biashara (usafi na karatasi za taasisi)",bizhint:"Bei zinajumuisha VAT 16%. Oda ya biashara: kiwango cha chini KES 10,000 bila VAT. Chagua bidhaa, bonyeza Ongeza, kisha weka idadi.",add:"Ongeza",vatl:"ikiwemo VAT",e_min:"Oda ya chini ni KES 600 (au chombo kimoja cha maziwa cha lita 50).",e_milk:"Maziwa yanauzwa kwa chombo cha lita 50: kiwango cha chini lita 50.",milkhint:"Maziwa yanauzwa kwa vyombo vya lita 50, yanaletwa na kushushwa mahali pako na muuzaji wetu. Kiwango cha chini lita 50.",milknow:"Maziwa katika oda yako",e_addon:"Mala inauzwa pamoja na oda ya maziwa au mtindi wa lita 5.",e_name:"Weka jina lako.",e_phone:"Weka nambari sahihi ya simu.",e_place:"Weka jengo au nyumba yako.",e_date:"Chagua siku ya kuletewa.",e_code:"Weka nambari ya M-Pesa ya herufi 10.",ready:"Tayari kutuma",none:"Hakuna siku wazi: jaribu baada ya saa sita usiku.",lang:"English"}};
+var S={lang:"en",cart:{},ho:{"5":0,"1":0},date:"",bsel:""};
+var $=function(i){return document.getElementById(i);};
+function nowDate(){return window.__NOW?new Date(window.__NOW):new Date();}
+function t(k){return I18N[S.lang][k];}
+function fmt(n){return "KES "+n.toLocaleString("en-US");}
+function save(){try{["name","phone","place","agent"].forEach(function(k){localStorage.setItem("nn_"+k,$(k).value);});localStorage.setItem("nn_lang",S.lang);}catch(e){}}
+function load(){try{["name","phone","place","agent"].forEach(function(k){var v=localStorage.getItem("nn_"+k);if(v)$(k).value=v;});var l=localStorage.getItem("nn_lang");if(l==="sw")S.lang="sw";}catch(e){}}
+function rowHtml(it){var q=S.cart[it.id]||0;return '<div class="row"><div class="nm"><span>'+it[S.lang]+'</span><b>'+fmt(it.price)+(it.vat?' <small>(+VAT incl.)</small>':'')+'</b></div><div class="qty"><button type="button" data-id="'+it.id+'" data-d="-1" aria-label="-1 '+it.en+'">\u2212</button><output id="q_'+it.id+'" aria-live="polite">'+q+'</output><button type="button" data-id="'+it.id+'" data-d="1" aria-label="+1 '+it.en+'">+</button></div></div>';}
+function bizOptions(){var by={},h="";CFG.items.filter(function(i){return i.grp==="biz";}).forEach(function(i){(by[i.sub]=by[i.sub]||[]).push(i);});
+ Object.keys(by).sort().forEach(function(k){h+='<optgroup label="'+k+'">';by[k].forEach(function(i){h+='<option value="'+i.id+'"'+(S.bsel===i.id?" selected":"")+'>'+i[S.lang]+' \u2014 '+fmt(i.price)+'</option>';});h+='</optgroup>';});return h;}
+function renderItems(){var h="";["dairy","tp"].forEach(function(g){h+='<h3>'+t("g_"+g)+'</h3>'+(g==="dairy"?'<p class="note" id="milkhint"></p>':'');CFG.items.filter(function(i){return i.grp===g;}).forEach(function(it){h+=rowHtml(it);});});
+ h+='<h3>'+t("g_biz")+'</h3><p class="note">'+t("bizhint")+'</p><div class="addrow"><select id="bsel" aria-label="'+t("g_biz")+'">'+bizOptions()+'</select><button type="button" id="badd" class="btn sec">'+t("add")+'</button></div>';
+ CFG.items.filter(function(i){return i.grp==="biz"&&(S.cart[i.id]||0)>0;}).forEach(function(it){h+=rowHtml(it);});
+ $("items").innerHTML=h;}
+function renderDates(){var ds=deliveryDates(eatNow(nowDate())),h="",any=false,loc=S.lang==="sw"?"sw-KE":"en-GB";
+ ds.forEach(function(d){var p=d.iso.split("-");var label=new Intl.DateTimeFormat(loc,{weekday:"short",day:"numeric",month:"short",timeZone:"UTC"}).format(new Date(Date.UTC(+p[0],+p[1]-1,+p[2])));
+  if(d.open)any=true;h+='<label class="chip'+(d.open?"":" off")+'"><input type="radio" name="date" value="'+d.iso+'"'+(d.open?"":" disabled")+(S.date===d.iso?" checked":"")+'><span>'+label+(d.open?"":" \u2013 "+t("closed"))+'</span></label>';});
+ $("dates").innerHTML=h||"";$("nodate").textContent=any?"":t("none");if(S.date&&!ds.some(function(d){return d.iso===S.date&&d.open;}))S.date="";}
+function calc(){var T=totals(S.cart,S.ho);var errs=[];T.errors.forEach(function(e){errs.push("e_"+e);});
+ var nm=$("name").value.trim(),ph=normPhone($("phone").value),pl=$("place").value.trim(),cd=$("code").value;
+ if(!nm)errs.push("e_name");if(!ph)errs.push("e_phone");if(!pl)errs.push("e_place");if(!S.date)errs.push("e_date");if(!validMpesa(cd))errs.push("e_code");
+ return {T:T,errs:errs,nm:nm,ph:ph,pl:pl,cd:cd};}
+function update(){var c=calc(),T=c.T,h="";var mh=$("milkhint");if(mh)mh.textContent=t("milkhint")+" "+t("milknow")+": "+T.milkL+" L";
+ h+='<div class="ln"><span>'+t("sub_")+'</span><b>'+fmt(T.sub)+'</b></div>';if(T.vat>0.5)h+='<div class="ln note"><span>'+t("vatl")+'</span><span>'+fmt(Math.round(T.vat))+'</span></div>';
+ if(T.fee)h+='<div class="ln"><span>'+t("fee")+'</span><b>'+fmt(T.fee)+'</b></div>';
+ if(T.dep)h+='<div class="ln"><span>'+t("dep")+'</span><b>'+fmt(T.dep)+'</b></div>';
+ h+='<div class="ln tot"><span>'+t("total")+'</span><b id="total">'+fmt(T.total)+'</b></div>';$("sum").innerHTML=h;
+ $("bar").textContent=t("total")+": "+fmt(T.total);
+ $("errs").innerHTML=c.errs.length?c.errs.map(function(k){return "<li>"+t(k)+"</li>";}).join(""):'<li class="ok">'+t("ready")+'</li>';
+ var wa=$("wa");if(c.errs.length){wa.setAttribute("aria-disabled","true");wa.removeAttribute("href");}
+ else{var msg=buildMessage({name:c.nm,phone:c.ph,place:c.pl,agent:$("agent").value.trim().toUpperCase(),date:S.date,totals:T,code:c.cd});wa.setAttribute("aria-disabled","false");wa.setAttribute("href",waLink(msg));}
+ save();}
+function labels(){["title","sub","s1","s2","s3","s4","s5","payTo","copy","send","signup","sg","note","lang"].forEach(function(k){var e=$("t_"+k);if(e)e.textContent=t(k);});
+ $("name").placeholder=t("name");$("phone").placeholder=t("phone");$("place").placeholder=t("place");$("agent").placeholder=t("agent");$("code").placeholder=t("code");$("pay").textContent=CFG.pay;$("su").setAttribute("href",CFG.signup);$("sg").setAttribute("href","https://wa.me/"+CFG.wa+"?text="+encodeURIComponent("PRODUCT IDEA\nProduct:\nSize:\nUsual shop price (KES):\nWhere seen:\nCustomers asking:\nAgent code:"));document.documentElement.lang=S.lang==="sw"?"sw":"en";}
+function init(){load();labels();renderItems();renderDates();update();
+ $("items").addEventListener("click",function(e){if(e.target.closest("#badd")){var sel=$("bsel");if(sel&&sel.value){S.cart[sel.value]=Math.min(99,(S.cart[sel.value]||0)+1);S.bsel=sel.value;renderItems();update();}return;}
+  var b=e.target.closest("button[data-id]");if(!b)return;var id=b.getAttribute("data-id"),d=+b.getAttribute("data-d");S.cart[id]=Math.max(0,Math.min(99,(S.cart[id]||0)+d));
+  var it=CFG.items.filter(function(i){return i.id===id;})[0];if(it&&it.grp==="biz"&&S.cart[id]===0){renderItems();}else{$("q_"+id).textContent=S.cart[id];}update();});
+ $("items").addEventListener("change",function(e){if(e.target.id==="bsel")S.bsel=e.target.value;});
+ $("dates").addEventListener("change",function(e){if(e.target.name==="date"){S.date=e.target.value;update();}});
+ ["name","phone","place","agent","code"].forEach(function(k){$(k).addEventListener("input",update);});
+ 
+ $("langbtn").addEventListener("click",function(){S.lang=S.lang==="en"?"sw":"en";labels();renderItems();renderDates();update();});
+ $("copy").addEventListener("click",function(){var b=$("copy");try{navigator.clipboard.writeText(CFG.pay.replace(/\s/g,"")).then(function(){b.textContent=t("copied");setTimeout(function(){b.textContent=t("copy");},1500);});}catch(e){}});
+ $("wa").addEventListener("click",function(e){if($("wa").getAttribute("aria-disabled")==="true"){e.preventDefault();$("errs").focus();}});}
+document.addEventListener("DOMContentLoaded",init);
+
+</script></body></html>
