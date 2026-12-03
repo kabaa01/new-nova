@@ -1,5 +1,5 @@
 /* New Nova Sourcing service worker. Bump VERSION to publish an update. */
-const VERSION = 'nn-v1';
+const VERSION = 'nn-v3';
 const SHELL = ['./', 'index.html', 'config.js', 'manifest.webmanifest', 'offline.html', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png'];
 const API_CACHE = VERSION + '-api', SHELL_CACHE = VERSION + '-shell', MAX_API = 80;
 self.addEventListener('install', e => { e.waitUntil(caches.open(SHELL_CACHE).then(c => c.addAll(SHELL))); });   // the new version waits until the person taps Reload
